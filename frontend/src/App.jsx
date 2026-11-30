@@ -1,20 +1,27 @@
-import { useEffect, useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useSesion } from './sesion.jsx';
+import Encabezado from './componentes/Encabezado.jsx';
+import Cartelera from './paginas/Cartelera.jsx';
+import IniciarSesion from './paginas/IniciarSesion.jsx';
+import CrearCuenta from './paginas/CrearCuenta.jsx';
 
-// Pantalla temporal que muestra si la API y la base de datos responden
+// Las pantallas de acceso no se muestran a quien ya inició sesión
+function SoloSinSesion({ children }) {
+  const { usuario, cargando } = useSesion();
+  if (cargando) return null;
+  return usuario ? <Navigate to="/" replace /> : children;
+}
+
 export default function App() {
-  const [estado, setEstado] = useState('Revisando la conexión...');
-
-  useEffect(() => {
-    fetch('/api/salud')
-      .then((respuesta) => respuesta.json())
-      .then((datos) => setEstado(`API ${datos.api}, base de datos ${datos.baseDeDatos}`))
-      .catch(() => setEstado('No se pudo conectar con la API'));
-  }, []);
-
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: 40 }}>
-      <h1>Taquilla</h1>
-      <p>{estado}</p>
-    </main>
+    <>
+      <Encabezado />
+      <Routes>
+        <Route path="/" element={<Cartelera />} />
+        <Route path="/iniciar-sesion" element={<SoloSinSesion><IniciarSesion /></SoloSinSesion>} />
+        <Route path="/crear-cuenta" element={<SoloSinSesion><CrearCuenta /></SoloSinSesion>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
