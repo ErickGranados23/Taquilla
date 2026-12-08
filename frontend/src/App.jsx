@@ -8,6 +8,7 @@ import CrearCuenta from './paginas/CrearCuenta.jsx';
 import Pago from './paginas/Pago.jsx';
 import Entradas from './paginas/Entradas.jsx';
 import MisCompras from './paginas/MisCompras.jsx';
+import Usuarios from './paginas/Usuarios.jsx';
 
 // Las pantallas de acceso no se muestran a quien ya inició sesión
 function SoloSinSesion({ children }) {
@@ -24,6 +25,13 @@ function SoloConSesion({ children }) {
   return usuario ? children : <Navigate to="/iniciar-sesion" replace state={{ desde: ubicacion.pathname + ubicacion.search }} />;
 }
 
+// Pantallas que solo puede abrir un rol; los demás vuelven a la cartelera
+function SoloRol({ rol, children }) {
+  const { usuario, cargando } = useSesion();
+  if (cargando) return null;
+  return usuario?.rol === rol ? children : <Navigate to="/" replace />;
+}
+
 export default function App() {
   return (
     <>
@@ -34,6 +42,7 @@ export default function App() {
         <Route path="/pago/:id" element={<SoloConSesion><Pago /></SoloConSesion>} />
         <Route path="/compras/:id" element={<SoloConSesion><Entradas /></SoloConSesion>} />
         <Route path="/mis-compras" element={<SoloConSesion><MisCompras /></SoloConSesion>} />
+        <Route path="/admin/usuarios" element={<SoloRol rol="Administrador"><Usuarios /></SoloRol>} />
         <Route path="/iniciar-sesion" element={<SoloSinSesion><IniciarSesion /></SoloSinSesion>} />
         <Route path="/crear-cuenta" element={<SoloSinSesion><CrearCuenta /></SoloSinSesion>} />
         <Route path="*" element={<Navigate to="/" replace />} />

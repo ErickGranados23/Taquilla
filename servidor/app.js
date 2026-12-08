@@ -3,6 +3,7 @@ const { obtenerBaseDeDatos } = require('./conexion');
 const rutasAutenticacion = require('./rutas/autenticacion');
 const rutasEventos = require('./rutas/eventos');
 const rutasCompras = require('./rutas/compras');
+const rutasUsuarios = require('./rutas/usuarios');
 
 const app = express();
 app.use(express.json());
@@ -20,6 +21,7 @@ app.get('/api/salud', async (peticion, respuesta) => {
 
 app.use('/api/auth', rutasAutenticacion);
 app.use('/api/eventos', rutasEventos);
+app.use('/api/usuarios', rutasUsuarios);
 app.use('/api', rutasCompras);
 
 // Cualquier otra ruta de la API no existe
