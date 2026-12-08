@@ -119,7 +119,7 @@ export default function Pago() {
           </>
         )}
         <details className="pruebas">
-          <summary>Esta es una pasarela de prueba: no se cobra dinero real. Ver tarjetas de prueba</summary>
+          <summary>Ver tarjetas de prueba</summary>
           <table>
             <tbody>
               {tarjetasPrueba.map(([numero, resultado]) => <tr key={numero}><td>{numero}</td><td>{resultado}</td></tr>)}
