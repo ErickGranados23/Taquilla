@@ -239,6 +239,29 @@ button { font: inherit; cursor: pointer; }
 .avatar--suave { background: #DADBEA; color: var(--tinta); flex: none; }
 .estado--bloqueado { background: #FBE3E1; color: var(--rojo); }
 
+/* Panel del organizador */
+.compra-fila--organizador { grid-template-columns: 64px 1.5fr 1fr 1fr 110px 200px; }
+.acciones-evento { display: flex; gap: 14px; justify-content: flex-end; flex-wrap: wrap; }
+.acciones-evento .enlace { background: none; border: 0; padding: 0; color: var(--tinta); }
+.acciones-evento .enlace--peligro { color: var(--rojo); }
+.volver--panel { margin: 0 0 12px; }
+.hoja--formulario { padding: 26px; margin-bottom: 18px; }
+.hoja--formulario h2 { font-size: 20px; margin-bottom: 16px; }
+.hoja--formulario .alerta { margin-bottom: 14px; }
+.formulario-evento { display: grid; grid-template-columns: 1fr 220px; gap: 28px; }
+.formulario--evento { grid-template-columns: 1fr 1fr; }
+.formulario__par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.entrada--alta { width: 100%; height: 48px; }
+.entrada--texto { width: 100%; height: auto; padding: 12px 14px; resize: vertical; line-height: 1.5; }
+.vista-previa { display: grid; gap: 10px; align-content: start; }
+.vista-previa__titulo { font-weight: 600; font-size: 13px; }
+.formas { display: flex; flex-wrap: wrap; gap: 6px; }
+.formas .chip { font-size: 13px; padding: 4px 10px; }
+.tabla--sectores td { white-space: normal; vertical-align: top; }
+.tabla--sectores .entrada { width: 100%; height: 42px; }
+.tabla__nota { display: block; color: var(--gris); font-size: 12px; margin-top: 4px; }
+.agregar { margin-top: 14px; color: var(--rosa); font-weight: 600; background: none; border: 0; padding: 0; }
+
 /* Celular */
 @media (max-width: 900px) {
   .contenedor { padding-left: 18px; padding-right: 18px; }
@@ -278,6 +301,10 @@ button { font: inherit; cursor: pointer; }
   .panel__titulo h1 { font-size: 32px; }
   #buscar-usuario { width: 100%; }
   .panel__filtros { width: 100%; }
+  .compra-fila--organizador { grid-template-columns: 56px 1fr; }
+  .acciones-evento { justify-content: flex-start; }
+  .formulario-evento, .formulario--evento { grid-template-columns: 1fr; }
+  .vista-previa { max-width: 200px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

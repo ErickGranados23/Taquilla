@@ -9,6 +9,8 @@ import Pago from './paginas/Pago.jsx';
 import Entradas from './paginas/Entradas.jsx';
 import MisCompras from './paginas/MisCompras.jsx';
 import Usuarios from './paginas/Usuarios.jsx';
+import MisEventos from './paginas/MisEventos.jsx';
+import FormularioEvento from './paginas/FormularioEvento.jsx';
 
 // Las pantallas de acceso no se muestran a quien ya inició sesión
 function SoloSinSesion({ children }) {
@@ -42,6 +44,9 @@ export default function App() {
         <Route path="/pago/:id" element={<SoloConSesion><Pago /></SoloConSesion>} />
         <Route path="/compras/:id" element={<SoloConSesion><Entradas /></SoloConSesion>} />
         <Route path="/mis-compras" element={<SoloConSesion><MisCompras /></SoloConSesion>} />
+        <Route path="/organizador" element={<SoloRol rol="Organizador"><MisEventos /></SoloRol>} />
+        <Route path="/organizador/nuevo" element={<SoloRol rol="Organizador"><FormularioEvento /></SoloRol>} />
+        <Route path="/organizador/eventos/:id" element={<SoloRol rol="Organizador"><FormularioEvento /></SoloRol>} />
         <Route path="/admin/usuarios" element={<SoloRol rol="Administrador"><Usuarios /></SoloRol>} />
         <Route path="/iniciar-sesion" element={<SoloSinSesion><IniciarSesion /></SoloSinSesion>} />
         <Route path="/crear-cuenta" element={<SoloSinSesion><CrearCuenta /></SoloSinSesion>} />

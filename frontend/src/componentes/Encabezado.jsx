@@ -21,6 +21,7 @@ export default function Encabezado() {
           <NavLink to="/" end>Cartelera</NavLink>
           {usuario?.rol === 'Cliente' && <NavLink to="/mis-compras">Mis compras</NavLink>}
           {usuario?.rol === 'Administrador' && <NavLink to="/admin/usuarios">Usuarios</NavLink>}
+          {usuario?.rol === 'Organizador' && <NavLink to="/organizador">Mis eventos</NavLink>}
         </nav>
         <div className="usuario">
           {usuario ? (
