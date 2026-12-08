@@ -266,7 +266,7 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 900px) {
   .contenedor { padding-left: 18px; padding-right: 18px; }
   .barra__fila { gap: 16px; }
-  .usuario__nombre, .nav a:first-child { display: none; }
+  .usuario__nombre, .nav__cartelera { display: none; }
   .nav { font-size: 14px; }
   .usuario { gap: 10px; font-size: 14px; }
   .marca { font-size: 22px; }

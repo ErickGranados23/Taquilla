@@ -56,7 +56,6 @@ export default function MisEventos() {
           <div><span className={`estado estado--${claseEstado[evento.estado]}`}>{evento.estado}</span></div>
           <div className="compra-fila__acciones acciones-evento">
             {evento.estado !== 'Cancelado' && <Link to={`/organizador/eventos/${evento.id}`} className="enlace">Editar</Link>}
-            {evento.estado === 'Publicado' && <Link to={`/eventos/${evento.id}`} className="enlace">Ver</Link>}
             {evento.estado === 'Borrador' && <button type="button" className="enlace" onClick={() => accion(evento, 'publicar')}>Publicar</button>}
             {evento.estado !== 'Cancelado' && <button type="button" className="enlace enlace--peligro" onClick={() => accion(evento, 'cancelar')}>Cancelar</button>}
           </div>

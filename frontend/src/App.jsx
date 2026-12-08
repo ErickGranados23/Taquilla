@@ -34,13 +34,21 @@ function SoloRol({ rol, children }) {
   return usuario?.rol === rol ? children : <Navigate to="/" replace />;
 }
 
+// La cartelera es para visitantes y clientes; el administrador y el organizador van a su panel
+const panelPorRol = { Administrador: '/admin/usuarios', Organizador: '/organizador' };
+function SoloPublico({ children }) {
+  const { usuario, cargando } = useSesion();
+  if (cargando) return null;
+  return panelPorRol[usuario?.rol] ? <Navigate to={panelPorRol[usuario.rol]} replace /> : children;
+}
+
 export default function App() {
   return (
     <>
       <Encabezado />
       <Routes>
-        <Route path="/" element={<Cartelera />} />
-        <Route path="/eventos/:id" element={<DetalleEvento />} />
+        <Route path="/" element={<SoloPublico><Cartelera /></SoloPublico>} />
+        <Route path="/eventos/:id" element={<SoloPublico><DetalleEvento /></SoloPublico>} />
         <Route path="/pago/:id" element={<SoloConSesion><Pago /></SoloConSesion>} />
         <Route path="/compras/:id" element={<SoloConSesion><Entradas /></SoloConSesion>} />
         <Route path="/mis-compras" element={<SoloConSesion><MisCompras /></SoloConSesion>} />

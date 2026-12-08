@@ -18,7 +18,7 @@ export default function Encabezado() {
       <div className="contenedor barra__fila">
         <Link to="/" className="marca"><i aria-hidden="true" />taquilla</Link>
         <nav className="nav">
-          <NavLink to="/" end>Cartelera</NavLink>
+          {(!usuario || usuario.rol === 'Cliente') && <NavLink to="/" end className="nav__cartelera">Cartelera</NavLink>}
           {usuario?.rol === 'Cliente' && <NavLink to="/mis-compras">Mis compras</NavLink>}
           {usuario?.rol === 'Administrador' && <NavLink to="/admin/usuarios">Usuarios</NavLink>}
           {usuario?.rol === 'Organizador' && <NavLink to="/organizador">Mis eventos</NavLink>}
