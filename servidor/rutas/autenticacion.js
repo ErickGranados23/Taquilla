@@ -31,9 +31,7 @@ rutas.post('/registro', async (peticion, respuesta) => {
   const errores = {};
   if (nombre.length < 2 || nombre.length > 80) errores.nombre = 'Escribí tu nombre completo.';
   if (!FORMATO_CORREO.test(correo)) errores.correo = 'Escribí un correo válido, como nombre@correo.com.';
-  if (contrasena.length < 8 || !/[a-zA-Z]/.test(contrasena) || !/\d/.test(contrasena)) {
-    errores.contrasena = 'La contraseña necesita al menos 8 caracteres, con letras y números.';
-  }
+  if (contrasena.length < 4) errores.contrasena = 'La contraseña necesita al menos 4 caracteres.';
   if (Object.keys(errores).length) return respuesta.status(400).json({ mensaje: 'Revisá los datos marcados.', errores });
 
   const usuarios = await coleccionUsuarios();

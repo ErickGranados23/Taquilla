@@ -45,7 +45,7 @@ export default function CrearCuenta() {
         {error && <p className="alerta alerta--error" role="alert">{error}</p>}
         <Campo etiqueta="Nombre completo" nombre="nombre" autoComplete="name" error={errores.nombre} required />
         <Campo etiqueta="Correo" nombre="correo" type="email" autoComplete="email" error={errores.correo} required />
-        <Campo etiqueta="Contraseña" nombre="contrasena" type="password" autoComplete="new-password" error={errores.contrasena} ayuda="Al menos 8 caracteres, con letras y números." required />
+        <Campo etiqueta="Contraseña" nombre="contrasena" type="password" autoComplete="new-password" error={errores.contrasena} ayuda="Al menos 4 caracteres." required />
         <Campo etiqueta="Confirmá la contraseña" nombre="confirmacion" type="password" autoComplete="new-password" error={errores.confirmacion} required />
         <button className="btn btn--ancho" disabled={enviando}>{enviando ? 'Creando cuenta...' : 'Crear cuenta'}</button>
       </form>
