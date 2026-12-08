@@ -1,16 +1,27 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useSesion } from './sesion.jsx';
 import Encabezado from './componentes/Encabezado.jsx';
 import Cartelera from './paginas/Cartelera.jsx';
 import DetalleEvento from './paginas/DetalleEvento.jsx';
 import IniciarSesion from './paginas/IniciarSesion.jsx';
 import CrearCuenta from './paginas/CrearCuenta.jsx';
+import Pago from './paginas/Pago.jsx';
+import Entradas from './paginas/Entradas.jsx';
+import MisCompras from './paginas/MisCompras.jsx';
 
 // Las pantallas de acceso no se muestran a quien ya inició sesión
 function SoloSinSesion({ children }) {
   const { usuario, cargando } = useSesion();
   if (cargando) return null;
   return usuario ? <Navigate to="/" replace /> : children;
+}
+
+// Las pantallas de compra exigen sesión; si no hay, se pide iniciarla y luego se vuelve
+function SoloConSesion({ children }) {
+  const { usuario, cargando } = useSesion();
+  const ubicacion = useLocation();
+  if (cargando) return null;
+  return usuario ? children : <Navigate to="/iniciar-sesion" replace state={{ desde: ubicacion.pathname + ubicacion.search }} />;
 }
 
 export default function App() {
@@ -20,6 +31,9 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Cartelera />} />
         <Route path="/eventos/:id" element={<DetalleEvento />} />
+        <Route path="/pago/:id" element={<SoloConSesion><Pago /></SoloConSesion>} />
+        <Route path="/compras/:id" element={<SoloConSesion><Entradas /></SoloConSesion>} />
+        <Route path="/mis-compras" element={<SoloConSesion><MisCompras /></SoloConSesion>} />
         <Route path="/iniciar-sesion" element={<SoloSinSesion><IniciarSesion /></SoloSinSesion>} />
         <Route path="/crear-cuenta" element={<SoloSinSesion><CrearCuenta /></SoloSinSesion>} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -13,12 +13,14 @@ function restantes(disponibles) {
 
 export default function DetalleEvento() {
   const { id } = useParams();
-  const { usuario } = useSesion();
+  const { usuario, token } = useSesion();
   const navegar = useNavigate();
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
   const [sectorId, setSectorId] = useState('');
   const [cantidad, setCantidad] = useState(1);
+  const [errorCompra, setErrorCompra] = useState('');
+  const [reservando, setReservando] = useState(false);
 
   useEffect(() => {
     llamarApi(`/eventos/${id}`)
@@ -50,10 +52,21 @@ export default function DetalleEvento() {
     setCantidad((actual) => Math.min(actual, Math.min(maximo, nuevo.disponibles)));
   }
 
-  function comprar() {
-    const destino = `/comprar/${evento.id}?sector=${sectorId}&cantidad=${cantidad}`;
-    if (!usuario) navegar('/iniciar-sesion', { state: { desde: `/eventos/${evento.id}` } });
-    else navegar(destino);
+  // Aparta las entradas y lleva a la pantalla de pago
+  async function comprar() {
+    if (!usuario) {
+      navegar('/iniciar-sesion', { state: { desde: `/eventos/${evento.id}` } });
+      return;
+    }
+    setReservando(true);
+    setErrorCompra('');
+    try {
+      const { reserva } = await llamarApi('/reservas', { metodo: 'POST', datos: { sector_id: sectorId, cantidad }, token });
+      navegar(`/pago/${reserva.id}`);
+    } catch (fallo) {
+      setErrorCompra(fallo.message);
+      setReservando(false);
+    }
   }
 
   return (
@@ -104,8 +117,10 @@ export default function DetalleEvento() {
                   </div>
                 </div>
                 <div className="linea-total"><span>Total</span><b>{sector ? colones(sector.precio * cantidad) : '₡0'}</b></div>
-                <button type="button" className="btn btn--ancho" disabled={!sector} onClick={comprar}>Comprar entradas</button>
+                {errorCompra && <p className="alerta alerta--error" role="alert">{errorCompra}</p>}
+                <button type="button" className="btn btn--ancho" disabled={!sector || reservando} onClick={comprar}>{reservando ? 'Apartando entradas...' : 'Comprar entradas'}</button>
                 <p className="nota">Máximo {maximo} entradas por compra. Te las apartamos 10 minutos mientras pagás.</p>
+                {usuario && usuario.rol !== 'Cliente' && <p className="nota">Para comprar entradas usá una cuenta de cliente.</p>}
               </div>
             </section>
           )}
