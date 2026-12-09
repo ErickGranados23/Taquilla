@@ -50,3 +50,7 @@ Para comprar, se crea una cuenta de cliente desde "Crear cuenta".
 
 Se acepta cualquier vencimiento futuro y cualquier CVV de 3 dígitos. Solo se guardan
 los últimos 4 dígitos de la tarjeta.
+
+## Integrantes y responsabilidades
+Erick Granados: arquitectura, base de datos, API, reservas, pago simulado y publicación en Vercel.
+Johana Elizondo: configuración de MongoDB Atlas, mockups, pruebas del sistema y manual de usuario.
