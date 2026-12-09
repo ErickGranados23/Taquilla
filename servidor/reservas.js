@@ -2,7 +2,7 @@ const { obtenerBaseDeDatos } = require('./conexion');
 
 const MINUTOS_RESERVA = 10;
 
-// Devuelve al sector las entradas de las reservas que vencieron sin pagarse (RF-07)
+// Devuelve al sector las entradas de las reservas que vencieron sin pagarse
 async function liberarReservasVencidas() {
   const baseDeDatos = await obtenerBaseDeDatos();
   const reservas = baseDeDatos.collection('reservas');

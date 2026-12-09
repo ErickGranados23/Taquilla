@@ -3,9 +3,14 @@ const { ObjectId } = require('mongodb');
 const { obtenerBaseDeDatos } = require('../conexion');
 const { requiereSesion, requiereRol } = require('../sesion');
 const { registrarAuditoria } = require('../auditoria');
+const { asegurarTiposSector } = require('../catalogos');
 
 const rutas = express.Router();
 rutas.use(requiereSesion, requiereRol('Organizador'));
+rutas.use(async (peticion, respuesta, siguiente) => {
+  await asegurarTiposSector();
+  siguiente();
+});
 
 const FORMAS = ['sol', 'telon', 'cancha', 'ondas', 'volcan', 'pista'];
 const MAXIMO_SECTORES = 10;
@@ -42,21 +47,28 @@ async function validarEvento(baseDeDatos, cuerpo) {
     else if (evento.fecha_hora <= new Date()) errores.fecha = 'La fecha del evento ya pasó.';
   }
 
+  // Cada sector se elige del catálogo de tipos de sector; su nombre sale de ahí
   const sectores = Array.isArray(cuerpo.sectores) ? cuerpo.sectores.slice(0, MAXIMO_SECTORES) : [];
-  const nombres = new Set();
-  evento.sectores = sectores.map((sector) => ({
-    id: ObjectId.isValid(sector.id) ? String(sector.id) : null,
-    nombre: texto(sector.nombre, 40),
-    precio: Number(sector.precio),
-    aforo: Number(sector.aforo),
-  }));
+  const idsTipos = sectores.filter((s) => ObjectId.isValid(s.tipo_sector_id)).map((s) => new ObjectId(String(s.tipo_sector_id)));
+  const tipos = await baseDeDatos.collection('tipos_sector').find({ _id: { $in: idsTipos } }).toArray();
+  const usados = new Set();
+  evento.sectores = sectores.map((sector) => {
+    const tipo = tipos.find((t) => String(t._id) === String(sector.tipo_sector_id));
+    return {
+      id: ObjectId.isValid(sector.id) ? String(sector.id) : null,
+      tipo_sector_id: tipo ? tipo._id : null,
+      nombre: tipo ? tipo.nombre : '',
+      precio: Number(sector.precio),
+      aforo: Number(sector.aforo),
+    };
+  });
   if (!evento.sectores.length) errores.sectores = 'Agregá al menos un sector.';
   for (const sector of evento.sectores) {
-    if (!sector.nombre) errores.sectores = 'Cada sector necesita un nombre.';
-    else if (nombres.has(sector.nombre.toLowerCase())) errores.sectores = `Hay dos sectores llamados "${sector.nombre}".`;
+    if (!sector.tipo_sector_id) errores.sectores = 'Elegí el tipo de cada sector.';
+    else if (usados.has(String(sector.tipo_sector_id))) errores.sectores = `El sector "${sector.nombre}" está repetido.`;
     else if (!Number.isInteger(sector.precio) || sector.precio <= 0) errores.sectores = `El precio de "${sector.nombre}" debe ser mayor a cero.`;
     else if (!Number.isInteger(sector.aforo) || sector.aforo <= 0) errores.sectores = `El aforo de "${sector.nombre}" debe ser mayor a cero.`;
-    nombres.add(sector.nombre.toLowerCase());
+    if (sector.tipo_sector_id) usados.add(String(sector.tipo_sector_id));
   }
 
   return { evento, errores };
@@ -122,7 +134,7 @@ rutas.get('/eventos/:id', async (peticion, respuesta) => {
       forma: evento.forma,
       estado: evento.estado,
       sectores: sectores.map((sector) => ({
-        id: sector._id, nombre: sector.nombre, precio: sector.precio, aforo: sector.aforo, ocupadas: sector.aforo - sector.disponibles,
+        id: sector._id, tipo_sector_id: sector.tipo_sector_id, nombre: sector.nombre, precio: sector.precio, aforo: sector.aforo, ocupadas: sector.aforo - sector.disponibles,
       })),
     },
   });
@@ -141,8 +153,8 @@ rutas.post('/eventos', async (peticion, respuesta) => {
     imagen_url: null,
     estado: peticion.body.publicar ? 'Publicado' : 'Borrador',
   });
-  await baseDeDatos.collection('sectores').insertMany(sectores.map(({ nombre, precio, aforo }) => ({
-    evento_id: insertedId, nombre, precio, aforo, disponibles: aforo,
+  await baseDeDatos.collection('sectores').insertMany(sectores.map(({ tipo_sector_id: tipoSectorId, nombre, precio, aforo }) => ({
+    evento_id: insertedId, tipo_sector_id: tipoSectorId, nombre, precio, aforo, disponibles: aforo,
   })));
   await registrarAuditoria(peticion.usuario._id, 'Creación de evento', evento.nombre);
   respuesta.status(201).json({ evento: { id: insertedId } });
@@ -182,10 +194,10 @@ rutas.put('/eventos/:id', async (peticion, respuesta) => {
       const anterior = existentes.find((s) => String(s._id) === sector.id);
       await coleccionSectores.updateOne(
         { _id: anterior._id },
-        { $set: { nombre: sector.nombre, precio: sector.precio, aforo: sector.aforo }, $inc: { disponibles: sector.aforo - anterior.aforo } },
+        { $set: { tipo_sector_id: sector.tipo_sector_id, nombre: sector.nombre, precio: sector.precio, aforo: sector.aforo }, $inc: { disponibles: sector.aforo - anterior.aforo } },
       );
     } else {
-      await coleccionSectores.insertOne({ evento_id: actual._id, nombre: sector.nombre, precio: sector.precio, aforo: sector.aforo, disponibles: sector.aforo });
+      await coleccionSectores.insertOne({ evento_id: actual._id, tipo_sector_id: sector.tipo_sector_id, nombre: sector.nombre, precio: sector.precio, aforo: sector.aforo, disponibles: sector.aforo });
     }
   }
   await registrarAuditoria(peticion.usuario._id, 'Edición de evento', evento.nombre);
@@ -215,6 +227,44 @@ rutas.post('/eventos/:id/cancelar', async (peticion, respuesta) => {
   await baseDeDatos.collection('eventos').updateOne({ _id: evento._id }, { $set: { estado: 'Cancelado' } });
   await registrarAuditoria(peticion.usuario._id, 'Cancelación de evento', evento.nombre);
   respuesta.json({ mensaje: `${evento.nombre} quedó cancelado.` });
+});
+
+// RF-14: valida una entrada en el acceso y la marca como usada
+rutas.post('/validar', async (peticion, respuesta) => {
+  const codigo = String(peticion.body.codigo || '').trim().toUpperCase();
+  if (!/^TQ-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(codigo)) return respuesta.status(400).json({ resultado: 'formato', mensaje: 'El código tiene el formato TQ-XXXX-XXXX.' });
+
+  const baseDeDatos = await obtenerBaseDeDatos();
+  const [entrada] = await baseDeDatos.collection('entradas').aggregate([
+    { $match: { codigo_unico: codigo } },
+    { $lookup: { from: 'reservas', localField: 'reserva_id', foreignField: '_id', as: 'reserva' } },
+    { $unwind: '$reserva' },
+    { $lookup: { from: 'eventos', localField: 'reserva.evento_id', foreignField: '_id', as: 'evento' } },
+    { $unwind: '$evento' },
+    { $lookup: { from: 'sectores', localField: 'reserva.sector_id', foreignField: '_id', as: 'sector' } },
+    { $unwind: '$sector' },
+    { $lookup: { from: 'usuarios', localField: 'reserva.usuario_id', foreignField: '_id', as: 'cliente' } },
+    { $unwind: '$cliente' },
+  ]).toArray();
+
+  if (!entrada) return respuesta.status(404).json({ resultado: 'no_existe', mensaje: 'No existe una entrada con ese código.' });
+  if (!entrada.evento.organizador_id.equals(peticion.usuario._id)) {
+    return respuesta.status(403).json({ resultado: 'ajena', mensaje: 'Esta entrada es de un evento de otro organizador.' });
+  }
+
+  const datos = { codigo, evento: entrada.evento.nombre, sector: entrada.sector.nombre, titular: entrada.cliente.nombre };
+  if (entrada.estado === 'Anulada') return respuesta.status(409).json({ resultado: 'anulada', mensaje: 'Esta entrada fue anulada.', entrada: datos });
+
+  // Solo la marca quien logra cambiarla de Válida a Usada, así no se usa dos veces
+  const ahora = new Date();
+  const cambio = await baseDeDatos.collection('entradas').updateOne({ _id: entrada._id, estado: 'Válida' }, { $set: { estado: 'Usada', fecha_uso: ahora } });
+  if (cambio.modifiedCount === 0) {
+    const actual = await baseDeDatos.collection('entradas').findOne({ _id: entrada._id });
+    return respuesta.status(409).json({ resultado: 'usada', mensaje: 'Esta entrada ya fue usada.', entrada: { ...datos, fecha_uso: actual.fecha_uso } });
+  }
+
+  await registrarAuditoria(peticion.usuario._id, 'Validación de entrada', `${codigo} de ${entrada.evento.nombre}`);
+  respuesta.json({ resultado: 'valida', mensaje: 'Entrada válida. Puede ingresar.', entrada: { ...datos, fecha_uso: ahora } });
 });
 
 module.exports = rutas;

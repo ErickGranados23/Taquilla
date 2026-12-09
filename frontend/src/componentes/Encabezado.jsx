@@ -17,11 +17,17 @@ export default function Encabezado() {
     <header className="barra">
       <div className="contenedor barra__fila">
         <Link to="/" className="marca"><i aria-hidden="true" />taquilla</Link>
-        <nav className="nav">
+        <nav className={`nav ${usuario?.rol === 'Organizador' ? 'nav--larga' : ''}`}>
           {(!usuario || usuario.rol === 'Cliente') && <NavLink to="/" end className="nav__cartelera">Cartelera</NavLink>}
           {usuario?.rol === 'Cliente' && <NavLink to="/mis-compras">Mis compras</NavLink>}
           {usuario?.rol === 'Administrador' && <NavLink to="/admin/usuarios">Usuarios</NavLink>}
-          {usuario?.rol === 'Organizador' && <NavLink to="/organizador">Mis eventos</NavLink>}
+          {usuario?.rol === 'Organizador' && (
+            <>
+              <NavLink to="/organizador" end>Mis eventos</NavLink>
+              <NavLink to="/organizador/catalogos">Catálogos</NavLink>
+              <NavLink to="/organizador/validar">Validar</NavLink>
+            </>
+          )}
         </nav>
         <div className="usuario">
           {usuario ? (

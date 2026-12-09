@@ -13,6 +13,7 @@ export async function llamarApi(ruta, { metodo = 'GET', datos, token } = {}) {
     const error = new Error(contenido.mensaje || 'No se pudo completar la acción.');
     error.errores = contenido.errores || {};
     error.estado = respuesta.status;
+    error.datos = contenido;
     throw error;
   }
   return contenido;

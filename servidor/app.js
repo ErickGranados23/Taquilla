@@ -5,6 +5,7 @@ const rutasEventos = require('./rutas/eventos');
 const rutasCompras = require('./rutas/compras');
 const rutasUsuarios = require('./rutas/usuarios');
 const rutasOrganizador = require('./rutas/organizador');
+const rutasCatalogos = require('./rutas/catalogos');
 
 const app = express();
 app.use(express.json());
@@ -24,6 +25,7 @@ app.use('/api/auth', rutasAutenticacion);
 app.use('/api/eventos', rutasEventos);
 app.use('/api/usuarios', rutasUsuarios);
 app.use('/api/organizador', rutasOrganizador);
+app.use('/api/catalogos', rutasCatalogos);
 app.use('/api', rutasCompras);
 
 // Cualquier otra ruta de la API no existe

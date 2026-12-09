@@ -6,13 +6,14 @@ import Campo from '../componentes/Campo.jsx';
 import Afiche from '../componentes/Afiche.jsx';
 
 const formas = [['sol', 'Círculos'], ['ondas', 'Ondas'], ['telon', 'Telón'], ['cancha', 'Cancha'], ['pista', 'Pista'], ['volcan', 'Volcán']];
-const sectorVacio = () => ({ clave: crypto.randomUUID(), nombre: '', precio: '', aforo: '', ocupadas: 0 });
+const sectorVacio = () => ({ clave: crypto.randomUUID(), tipo_sector_id: '', precio: '', aforo: '', ocupadas: 0 });
 
 export default function FormularioEvento() {
   const { id } = useParams();
   const { token } = useSesion();
   const navegar = useNavigate();
   const [categorias, setCategorias] = useState([]);
+  const [tiposSector, setTiposSector] = useState([]);
   const [datos, setDatos] = useState({ nombre: '', subtitulo: '', categoria_id: '', fecha: '', hora: '', lugar: '', ciudad: '', descripcion: '', forma: 'sol', estado: 'Borrador' });
   const [sectores, setSectores] = useState([sectorVacio()]);
   const [errores, setErrores] = useState({});
@@ -20,7 +21,8 @@ export default function FormularioEvento() {
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
-    llamarApi('/eventos/filtros').then((respuesta) => setCategorias(respuesta.categorias)).catch(() => {});
+    llamarApi('/catalogos/categorias', { token }).then((respuesta) => setCategorias(respuesta.registros)).catch(() => {});
+    llamarApi('/catalogos/tipos-sector', { token }).then((respuesta) => setTiposSector(respuesta.registros)).catch(() => {});
     if (!id) return;
     llamarApi(`/organizador/eventos/${id}`, { token })
       .then(({ evento }) => {
@@ -40,7 +42,7 @@ export default function FormularioEvento() {
     const cuerpo = {
       ...datos,
       publicar,
-      sectores: sectores.map((s) => ({ id: s.id, nombre: s.nombre, precio: Number(s.precio), aforo: Number(s.aforo) })),
+      sectores: sectores.map((s) => ({ id: s.id, tipo_sector_id: s.tipo_sector_id, precio: Number(s.precio), aforo: Number(s.aforo) })),
     };
     try {
       await llamarApi(id ? `/organizador/eventos/${id}` : '/organizador/eventos', { metodo: id ? 'PUT' : 'POST', datos: cuerpo, token });
@@ -114,11 +116,16 @@ export default function FormularioEvento() {
         <h2>Sectores, precios y aforo</h2>
         {errores.sectores && <p className="alerta alerta--error">{errores.sectores}</p>}
         <table className="tabla tabla--sectores">
-          <thead><tr><th>Sector</th><th>Precio (₡)</th><th>Aforo</th><th><span className="solo-lector">Quitar</span></th></tr></thead>
+          <thead><tr><th>Tipo de sector</th><th>Precio (₡)</th><th>Aforo</th><th><span className="solo-lector">Quitar</span></th></tr></thead>
           <tbody>
             {sectores.map((s) => (
               <tr key={s.clave}>
-                <td><input className="entrada" aria-label="Nombre del sector" value={s.nombre} onChange={(e) => cambiarSector(s.clave, 'nombre', e.target.value)} placeholder="General" /></td>
+                <td>
+                  <select className="entrada" aria-label="Tipo de sector" value={s.tipo_sector_id || ''} onChange={(e) => cambiarSector(s.clave, 'tipo_sector_id', e.target.value)}>
+                    <option value="">Elegí un tipo</option>
+                    {tiposSector.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+                  </select>
+                </td>
                 <td><input className="entrada" aria-label="Precio" inputMode="numeric" value={s.precio} onChange={(e) => cambiarSector(s.clave, 'precio', e.target.value.replace(/\D/g, ''))} placeholder="10000" /></td>
                 <td>
                   <input className="entrada" aria-label="Aforo" inputMode="numeric" value={s.aforo} onChange={(e) => cambiarSector(s.clave, 'aforo', e.target.value.replace(/\D/g, ''))} placeholder="200" />
@@ -133,7 +140,10 @@ export default function FormularioEvento() {
             ))}
           </tbody>
         </table>
-        {sectores.length < 10 && <button type="button" className="agregar" onClick={() => setSectores([...sectores, sectorVacio()])}>Agregar sector</button>}
+        <div className="agregar-fila">
+          {sectores.length < 10 && <button type="button" className="agregar" onClick={() => setSectores([...sectores, sectorVacio()])}>Agregar sector</button>}
+          <span className="texto-suave">¿Falta un tipo? Agregalo en <Link to="/organizador/catalogos" className="enlace">Catálogos</Link>.</span>
+        </div>
       </section>
     </main>
   );
